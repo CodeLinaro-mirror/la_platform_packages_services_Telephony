@@ -56,13 +56,20 @@ public class SatelliteEntitlementApi {
         requestBuilder.setAppName(getSatelliteEntitlementAppName(mCarrierConfig));
         ServiceEntitlementRequest request = requestBuilder.build();
 
-        String response = mServiceEntitlement.queryEntitlementStatus(
+        try {
+            String response = mServiceEntitlement.queryEntitlementStatus(
                 ServiceEntitlement.APP_SATELLITE_ENTITLEMENT, request);
-        SatelliteEntitlementResponse satelliteEntitlementResponse =
-                new SatelliteEntitlementResponse(response);
-        return new SatelliteEntitlementResult(satelliteEntitlementResponse.getEntitlementStatus(),
-                satelliteEntitlementResponse.getPlmnAllowed(),
-                satelliteEntitlementResponse.getPlmnBarredList());
+            SatelliteEntitlementResponse satelliteEntitlementResponse =
+                    new SatelliteEntitlementResponse(response);
+            return new SatelliteEntitlementResult(
+                    satelliteEntitlementResponse.getEntitlementStatus(),
+                    satelliteEntitlementResponse.getPlmnAllowed(),
+                    satelliteEntitlementResponse.getPlmnBarredList());
+        } catch (Throwable t) {
+            throw new ServiceEntitlementException(
+                    ServiceEntitlementException.ERROR_MALFORMED_HTTP_RESPONSE,
+                    "Failed to parse entitlement response", t);
+        }
     }
 
     @NonNull
